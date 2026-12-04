@@ -96,3 +96,8 @@ test('weekSummary: Mo–So, Zukunft null, Tage ohne', () => {
   assert.equal(w.total, 3);
   assert.equal(w.dryDays, 2);
 });
+
+test('Vorjahresvergleich im laufenden Jahr: gleicher Zeitraum', () => {
+  const es = [e(2025, 1, 10), e(2025, 11, 30), e(2026, 1, 5)];
+  assert.equal(yearStats(es, 2026, 5, '2026-06-01').changeVsPrevYear, 0);
+});

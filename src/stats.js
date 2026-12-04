@@ -43,7 +43,11 @@ export function yearStats(entries, year, dayStartHour, today) {
   const yearKey = String(year);
   const inYear = [...map.entries()].filter(([k]) => k.startsWith(yearKey + '-'));
   const es = inYear.flatMap(([, v]) => v);
-  const prevCount = [...map.entries()].filter(([k]) => k.startsWith(year - 1 + '-')).reduce((a, [, v]) => a + v.length, 0);
+  // Laufendes Jahr: Vorjahr nur bis zum gleichen Monat/Tag vergleichen.
+  const prevEnd = today.startsWith(yearKey + '-') ? year - 1 + today.slice(4) : `${year - 1}-12-31`;
+  const prevCount = [...map.entries()]
+    .filter(([k]) => k.startsWith(year - 1 + '-') && k <= prevEnd)
+    .reduce((a, [, v]) => a + v.length, 0);
 
   const perMonth = Array(12).fill(0);
   const perWeekday = Array(7).fill(0);
