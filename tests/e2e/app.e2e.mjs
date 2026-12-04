@@ -238,6 +238,29 @@ t('Einstellungen: kaputtes Backup', async (page) => {
   await expectText(page, 'import-result', 'kein gültiges', { contains: true });
 });
 
+// ---------- Task 9: PWA ----------
+t('PWA: Manifest, iOS-Tags, Service Worker, offline', async (page, { context, base }) => {
+  const m = await page.evaluate(async () => (await fetch(document.querySelector('link[rel="manifest"]').href)).json());
+  if (m.name !== 'Strichliste' || m.display !== 'standalone' || m.start_url !== './#/heute') throw new Error('Manifest: ' + JSON.stringify(m));
+  const sizes = m.icons.map((i) => `${i.sizes}${i.purpose === 'maskable' ? 'm' : ''}`).sort().join(',');
+  if (sizes !== '192x192,512x512,512x512m') throw new Error('Icons: ' + sizes);
+  for (const i of m.icons) { const r = await page.request.get(new URL(i.src, base).href); if (!r.ok()) throw new Error('Icon fehlt: ' + i.src); }
+  const apple = await page.getAttribute('link[rel="apple-touch-icon"]', 'href');
+  if (!(await page.request.get(new URL(apple, base).href)).ok()) throw new Error('apple-touch-icon fehlt');
+  if (!(await page.getAttribute('meta[name="viewport"]', 'content')).includes('viewport-fit=cover')) throw new Error('viewport-fit fehlt');
+  if ((await page.getAttribute('meta[name="apple-mobile-web-app-title"]', 'content')) !== 'Strichliste') throw new Error('apple title fehlt');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await context.setOffline(true);
+  await reloadApp(page);
+  await click(page, 'add-bier05');
+  await expectText(page, 'today-count', '1');
+  await click(page, 'nav-jahr');
+  await expectText(page, 'year-count', '1');
+  await context.setOffline(false);
+});
+
 // ---------- Runner ----------
 const only = process.argv[2];
 const server = await startServer(0);

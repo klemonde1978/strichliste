@@ -13,10 +13,11 @@ const routes = { heute: today, verlauf: history, jahr: year, getraenke: settings
 const root = document.getElementById('app');
 let snackTimer;
 
-function showSnack(text, undo) {
+function showSnack(text, undo, label = 'Rückgängig') {
   const el = document.getElementById('snack');
   const btn = document.getElementById('snack-undo');
   document.getElementById('snack-text').textContent = text;
+  btn.textContent = label;
   btn.hidden = !undo;
   btn.onclick = undo ? async () => { el.hidden = true; await undo(); } : null;
   el.hidden = false;
@@ -45,8 +46,19 @@ async function start() {
     await routes[route].render(root, ctx);
     document.body.dataset.ready = '1';
   }
+  setupOffline();
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   await render();
+}
+
+function setupOffline() {
+  navigator.storage?.persist?.().catch(() => {});
+  if (!('serviceWorker' in navigator)) return;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) showSnack('Neue Version verfügbar', () => location.reload(), 'Neu laden');
+  });
+  navigator.serviceWorker.register('sw.js').catch(() => {}); // z. B. in eingebetteten Vorschauen nicht verfügbar
 }
 
 start().catch((e) => {
