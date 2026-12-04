@@ -112,12 +112,14 @@ dialog.sheet::backdrop { background: rgba(23, 24, 26, .45); }
 .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
 .kpi b { font-family: var(--display); font-weight: 700; font-size: 26px; }
 .kpi span { font-size: 13px; color: var(--muted); }
+.badge.none { background: transparent; color: #C9CAC3; font-weight: 500; }
 .badge { font-size: 14px; background: var(--accent); color: var(--ink); border-radius: 12px; padding: 4px 10px; font-weight: 600; }
-.cal { display: flex; flex-direction: column; gap: 3px; overflow-x: auto; }
+.cal { display: flex; flex-direction: column; gap: 3px; }
 .cal-row { display: flex; align-items: center; gap: 6px; }
 .cal-row > span { width: 26px; font-size: 11px; color: var(--muted); flex-shrink: 0; }
-.cal-cells { display: grid; grid-template-columns: repeat(31, 8px); gap: 2px; }
-.cal-cells i { width: 8px; height: 8px; border-radius: 2px; display: block; }
+.cal-cells { flex: 1; display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); gap: 2px; max-width: 340px; }
+.cal-cells i { aspect-ratio: 1; border-radius: 2px; display: block; }
+.cal-cells i.none { visibility: hidden; }
 .cal-cells i.future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
 .legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding-top: 8px; font-size: 11px; color: var(--muted); }
 .legend i { width: 9px; height: 9px; border-radius: 2px; display: block; }

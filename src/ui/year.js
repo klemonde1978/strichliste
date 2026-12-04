@@ -21,7 +21,7 @@ export async function render(root, ctx) {
   const isCurrent = year === currentYear;
   const [, tm, td] = today.split('-').map(Number);
   const period = isCurrent ? `1. Jan – ${td}. ${MONTHS[tm - 1]}` : 'ganzes Jahr';
-  const change = s.changeVsPrevYear == null ? '—' : `${s.changeVsPrevYear > 0 ? '+' : ''}${s.changeVsPrevYear} % ggü. ${year - 1}`;
+  const change = s.changeVsPrevYear == null ? '— kein Vorjahr' : `${s.changeVsPrevYear > 0 ? '+' : ''}${s.changeVsPrevYear} % ggü. ${year - 1}`;
   const top = s.byDrink[0];
   const maxMonth = Math.max(1, ...s.perMonth);
   const maxWd = Math.max(1, ...s.perWeekday);
@@ -45,7 +45,7 @@ export async function render(root, ctx) {
     <section class="card dark">
       <p class="label" style="color:#C9CAC3">Getränke gesamt</p>
       <div class="head"><span class="big-num num" data-testid="year-count">${s.count}</span>
-        <span class="badge" data-testid="year-change">${change}</span></div>
+        <span class="badge ${s.changeVsPrevYear == null ? 'none' : ''}" data-testid="year-change">${change}</span></div>
       <p style="margin:6px 0 0;font-size:14px;color:#C9CAC3">Ø ${formatNumber(s.avgPerWeek)} pro Woche${top ? ` · davon ${top.count} × ${top.name}` : ''}</p>
     </section>
 
