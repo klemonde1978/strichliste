@@ -111,6 +111,58 @@ t('Picker: Schließen ohne Eintrag', async (page) => {
   await expectText(page, 'today-count', '0');
 });
 
+// ---------- Task 6: Verlauf ----------
+async function seed(page, list) {
+  // list: [[isoLocal, drinkId], ...] – direkt über die App-Datenbank eintragen
+  await page.evaluate(async (items) => {
+    const { openStore } = await import('./src/store.js');
+    const s = await openStore();
+    const drinks = await s.listDrinks({ includeHidden: true });
+    for (const [when, id] of items) await s.addEntry(drinks.find((d) => d.id === id), new Date(when).getTime());
+  }, list);
+  await reloadApp(page);
+}
+
+t('Verlauf: Gestern-Abend-Eintrag und alkoholfreier Tag', async (page) => {
+  await click(page, 'open-picker');
+  await click(page, 'when-yesterday');
+  await click(page, 'picker-submit');
+  await click(page, 'nav-verlauf');
+  await expectText(page, 'history-day-2026-12-02', '21:00', { contains: true });
+  await expectText(page, 'history-day-2026-12-01', 'alkoholfreier Tag', { contains: true });
+  await expectText(page, 'week-day-2026-12-02', '1', { contains: true });
+  await expectText(page, 'week-summary', 'Diese Woche: 1 Getränk · 3 Tage ohne');
+});
+
+t('Verlauf: bearbeiten, löschen, rückgängig', async (page) => {
+  await seed(page, [['2026-12-03T19:00', 'bier05']]);
+  await click(page, 'nav-verlauf');
+  await page.locator('[data-testid^="history-entry-"]').first().click();
+  await page.getByTestId('entry-edit-time').fill('2026-12-03T18:15');
+  await click(page, 'entry-save');
+  await expectText(page, 'history-day-2026-12-03', '18:15', { contains: true });
+  await page.locator('[data-testid^="history-entry-"]').first().click();
+  await click(page, 'entry-delete');
+  await expectText(page, 'history-day-2026-12-03', 'alkoholfreier Tag', { contains: true });
+  await click(page, 'snack-undo');
+  await expectText(page, 'history-day-2026-12-03', '18:15', { contains: true });
+});
+
+t('Verlauf: Wochen blättern', async (page) => {
+  await click(page, 'nav-verlauf');
+  await page.waitForSelector('[data-testid="week-next"][disabled]');
+  await click(page, 'week-prev');
+  await page.waitForSelector('[data-testid="week-day-2026-11-23"]');
+  await click(page, 'week-next');
+  await page.waitForSelector('[data-testid="week-day-2026-11-30"]');
+});
+
+t('Verlauf: Nachtragen öffnet Zeitwahl', async (page) => {
+  await click(page, 'nav-verlauf');
+  await click(page, 'history-add');
+  await page.waitForSelector('[data-testid="when-input"]');
+});
+
 // ---------- Runner ----------
 const only = process.argv[2];
 const server = await startServer(0);

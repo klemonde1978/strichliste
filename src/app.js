@@ -4,9 +4,10 @@ import { drinkDay } from './drinks.js';
 import { $$, mount, html } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 import * as today from './ui/today.js';
+import * as history from './ui/history.js';
 
 const placeholder = (title) => ({ render: (root) => mount(root, html`<h1 class="title">${title}</h1><p class="muted">Kommt bald.</p>`) });
-const routes = { heute: today, verlauf: placeholder('Verlauf'), jahr: placeholder('Jahr'), getraenke: placeholder('Getränke') };
+const routes = { heute: today, verlauf: history, jahr: placeholder('Jahr'), getraenke: placeholder('Getränke') };
 
 const root = document.getElementById('app');
 let snackTimer;
