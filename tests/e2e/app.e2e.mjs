@@ -188,6 +188,56 @@ t('Jahr: Zahlen, Vorjahresvergleich, Blättern, leeres Jahr', async (page) => {
   if ((await page.content()).includes('Infinity')) throw new Error('Infinity auf der Seite');
 });
 
+// ---------- Task 8: Getränke & Einstellungen ----------
+const pickOrder = (page) => page.locator('[data-testid^="pick-"]').evaluateAll((els) => els.map((e) => e.dataset.testid.slice(5)));
+
+t('Einstellungen: ausblenden, sortieren, bearbeiten', async (page) => {
+  await seed(page, [['2026-12-03T19:00', 'sekt']]);
+  await click(page, 'nav-getraenke');
+  await click(page, 'drink-hide-sekt');
+  await click(page, 'drink-up-wein');
+  await click(page, 'drink-edit-radler');
+  await page.getByTestId('new-drink-abv').fill('3');
+  await click(page, 'drink-save');
+  await click(page, 'nav-heute');
+  await click(page, 'open-picker');
+  const order = await pickOrder(page);
+  if (order.includes('sekt')) throw new Error('Sekt noch sichtbar');
+  if (order.indexOf('wein') > order.indexOf('radler')) throw new Error('Reihenfolge falsch: ' + order.join(','));
+  await expectText(page, 'pick-radler', '3 %', { contains: true });
+  await page.keyboard.press('Escape');
+  await click(page, 'nav-verlauf');
+  await expectText(page, 'history-day-2026-12-03', 'Sekt', { contains: true });
+});
+
+t('Einstellungen: Trinktag-Grenze', async (page) => {
+  await seed(page, [['2026-12-03T01:00', 'bier05']]);
+  await click(page, 'nav-verlauf');
+  await expectText(page, 'history-day-2026-12-02', '01:00', { contains: true });
+  await click(page, 'nav-getraenke');
+  await page.getByTestId('daystart-select').selectOption('0');
+  await click(page, 'nav-verlauf');
+  await expectText(page, 'history-day-2026-12-03', '01:00', { contains: true });
+});
+
+t('Einstellungen: Backup exportieren und wieder importieren, CSV', async (page) => {
+  await seed(page, [['2026-12-03T19:00', 'bier05'], ['2026-12-02T19:00', 'wein']]);
+  await click(page, 'nav-getraenke');
+  const [dl] = await Promise.all([page.waitForEvent('download'), click(page, 'backup-export')]);
+  if (dl.suggestedFilename() !== 'strichliste-backup-2026-12-03.json') throw new Error('Dateiname: ' + dl.suggestedFilename());
+  const path = await dl.path();
+  await page.getByTestId('backup-import').setInputFiles(path);
+  await expectText(page, 'import-result', '0 neu, 2 schon vorhanden', { contains: true });
+  const [csv] = await Promise.all([page.waitForEvent('download'), click(page, 'csv-export')]);
+  if (csv.suggestedFilename() !== 'strichliste-export-2026-12-03.csv') throw new Error('CSV-Name: ' + csv.suggestedFilename());
+});
+
+t('Einstellungen: kaputtes Backup', async (page) => {
+  await click(page, 'nav-getraenke');
+  await page.getByTestId('backup-import').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{kaputt') });
+  await expectText(page, 'import-result', 'kein gültiges', { contains: true });
+});
+
 // ---------- Runner ----------
 const only = process.argv[2];
 const server = await startServer(0);
