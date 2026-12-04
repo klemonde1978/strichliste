@@ -1,0 +1,14 @@
+{
+  "name": "strichliste",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "TZ=Europe/Berlin node --test tests/*.test.js",
+    "serve": "npx --yes http-server -c-1 -p 8080 .",
+    "e2e": "node tests/e2e/app.e2e.mjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.0.0"
+  }
+}
