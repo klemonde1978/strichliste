@@ -4,15 +4,9 @@ import { daySummary, drinkLabel } from '../stats.js';
 import { html, mount, timeOf } from './dom.js';
 import { icon } from './icons.js';
 import { openPicker } from './picker.js';
+import { addAndAnnounce } from './actions.js';
 
 const DAY = 24 * 3600 * 1000;
-
-export async function addAndAnnounce(ctx, drink, ts) {
-  const entry = await ctx.store.addEntry(drink, ts);
-  ctx.showSnack(`${drinkLabel(entry)} eingetragen`, async () => { await ctx.store.deleteEntry(entry.id); await ctx.refresh(); });
-  await ctx.refresh();
-  return entry;
-}
 
 export async function render(root, ctx) {
   const day = ctx.today();

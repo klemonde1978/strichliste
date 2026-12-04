@@ -19,6 +19,10 @@ async function expectText(page, id, expected, { contains = false, timeout = 3000
   }
   throw new Error(`${id}: erwartet ${contains ? 'enthält ' : ''}"${expected}", war "${last}"`);
 }
+async function expectAttr(page, id, attr, expected) {
+  const v = await page.getByTestId(id).first().getAttribute(attr);
+  if (v !== expected) throw new Error(`${id}[${attr}]: erwartet "${expected}", war "${v}"`);
+}
 const click = (page, id) => page.getByTestId(id).first().click();
 const reloadApp = async (page) => { await page.reload(); await page.waitForSelector('body[data-ready="1"]'); };
 
@@ -46,6 +50,67 @@ t('Navigation zwischen Screens', async (page) => {
   }
 });
 
+// ---------- Task 5: Anderes Getränk ----------
+t('Picker: Wein eintragen', async (page) => {
+  await click(page, 'open-picker');
+  await click(page, 'pick-wein');
+  await expectText(page, 'picker-submit', 'Wein 0,2 l eintragen');
+  await click(page, 'picker-submit');
+  await expectText(page, 'today-count', '1');
+  await expectText(page, 'today-list', 'Wein 0,2 l', { contains: true });
+});
+
+t('Picker: Gestern Abend zählt nicht für heute', async (page) => {
+  await click(page, 'open-picker');
+  await click(page, 'pick-bier05');
+  await click(page, 'when-yesterday');
+  await click(page, 'picker-submit');
+  await expectText(page, 'snack', 'eingetragen', { contains: true });
+  await expectText(page, 'today-count', '0');
+});
+
+t('Picker: eigenes Getränk mit Komma-Eingabe', async (page) => {
+  await click(page, 'open-picker');
+  await click(page, 'new-drink');
+  await page.getByTestId('new-drink-name').fill('Helles');
+  await page.getByTestId('new-drink-amount').fill('0,33');
+  await page.getByTestId('new-drink-unit').selectOption('l');
+  await page.getByTestId('new-drink-abv').fill('4,9');
+  await click(page, 'new-drink-save');
+  await expectText(page, 'picker-submit', 'Helles 0,33 l eintragen');
+  await click(page, 'picker-submit');
+  await expectText(page, 'today-list', 'Helles 0,33 l', { contains: true });
+  await click(page, 'open-picker');
+  await expectText(page, 'picker', 'Helles', { contains: true });
+});
+
+t('Picker: ungültige Eingabe wird abgelehnt', async (page) => {
+  await click(page, 'open-picker');
+  const before = await page.locator('[data-testid^="pick-"]').count();
+  await click(page, 'new-drink');
+  await page.getByTestId('new-drink-name').fill('Test');
+  await page.getByTestId('new-drink-amount').fill('500');
+  await page.getByTestId('new-drink-abv').fill('abc');
+  await click(page, 'new-drink-save');
+  await expectText(page, 'form-error', 'Vol-%', { contains: true });
+  await page.keyboard.press('Escape');
+  await click(page, 'open-picker');
+  if ((await page.locator('[data-testid^="pick-"]').count()) !== before) throw new Error('Getränk wurde trotzdem gespeichert');
+});
+
+t('Picker: Schließen ohne Eintrag', async (page) => {
+  await click(page, 'open-picker');
+  await page.waitForSelector('[data-testid="picker"][open]');
+  await expectAttr(page, 'pick-bier05', 'aria-pressed', 'true');
+  await expectAttr(page, 'pick-wein', 'aria-pressed', 'false');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[data-testid="picker"]', { state: 'hidden' });
+  await click(page, 'open-picker');
+  await click(page, 'picker-close');
+  await page.waitForSelector('[data-testid="picker"]', { state: 'hidden' });
+  await expectText(page, 'today-count', '0');
+});
+
 // ---------- Runner ----------
 const only = process.argv[2];
 const server = await startServer(0);
@@ -55,6 +120,7 @@ let failed = 0;
 for (const { name, fn } of tests.filter((x) => !only || x.name.includes(only))) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Berlin', locale: 'de-DE', acceptDownloads: true });
   const page = await context.newPage();
+  page.setDefaultTimeout(4000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
