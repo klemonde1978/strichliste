@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // Reihenfolge: jedes Modul nach seinen Abhängigkeiten.
 const MODULES = ['src/drinks.js', 'src/stats.js', 'src/store.js', 'src/ui/dom.js', 'src/ui/icons.js', 'src/ui/actions.js',
-  'src/ui/picker.js', 'src/ui/today.js', 'src/ui/history.js', 'src/ui/year.js', 'src/ui/settings.js', 'src/app.js'];
+  'src/ui/styles.js', 'src/ui/picker.js', 'src/ui/today.js', 'src/ui/history.js', 'src/ui/year.js', 'src/ui/settings.js', 'src/app.js'];
 
 function transform(path, code) {
   const names = [];

@@ -261,6 +261,51 @@ t('PWA: Manifest, iOS-Tags, Service Worker, offline', async (page, { context, ba
   await context.setOffline(false);
 });
 
+// ---------- Task 11: Biersorten ----------
+t('Sorte: wählen, eintragen, bleibt gemerkt, Picker und Jahr', async (page) => {
+  await expectText(page, 'style-button', 'Bier · 5 %', { contains: true });
+  await click(page, 'style-button');
+  await page.waitForSelector('[data-testid="style-sheet"][open]');
+  await click(page, 'style-weizen');
+  await expectText(page, 'add-bier05', '+ Weizen 0,5 l');
+  await expectText(page, 'add-bier03', '+ Weizen 0,3 l');
+  await expectText(page, 'style-button', 'Weizen · 5,4 %', { contains: true });
+  await click(page, 'add-bier05');
+  await expectText(page, 'today-list', 'Weizen 0,5 l', { contains: true });
+  await expectText(page, 'today-volume', '21 g', { contains: true });
+  await reloadApp(page);
+  await expectText(page, 'add-bier05', '+ Weizen 0,5 l');
+  await click(page, 'open-picker');
+  await expectText(page, 'pick-bier05', 'Weizen', { contains: true });
+  await page.keyboard.press('Escape');
+  await click(page, 'nav-jahr');
+  await expectText(page, 'year-by-drink', 'Weizen 0,5 l', { contains: true });
+});
+
+t('Sorte: neue Sorte anlegen, ungültige Vol-% abgelehnt', async (page) => {
+  await click(page, 'style-button');
+  await click(page, 'style-new');
+  await page.getByTestId('style-name').fill('Kölsch');
+  await page.getByTestId('style-abv').fill('viel');
+  await click(page, 'style-save');
+  await expectText(page, 'form-error', 'Vol-%', { contains: true });
+  await page.getByTestId('style-abv').fill('4,8');
+  await click(page, 'style-save');
+  await expectText(page, 'add-bier03', '+ Kölsch 0,3 l');
+  await expectText(page, 'style-button', 'Kölsch · 4,8 %', { contains: true });
+});
+
+t('Sorte: in Getränke bearbeiten und löschen', async (page) => {
+  await click(page, 'nav-getraenke');
+  await click(page, 'style-edit-pils');
+  await page.getByTestId('style-abv').fill('5,1');
+  await click(page, 'style-save');
+  await expectText(page, 'style-row-pils', '5,1 %', { contains: true });
+  await click(page, 'style-delete-ipa');
+  await page.waitForSelector('[data-testid="style-row-ipa"]', { state: 'detached' });
+  await page.waitForSelector('[data-testid="style-delete-bier"][disabled]');
+});
+
 // ---------- Task 10: Claude-Artifact ----------
 t('Artifact: Backup über claude.use("downloads")', async (page) => {
   await page.evaluate(() => {

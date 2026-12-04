@@ -36,3 +36,17 @@ export function parseDecimal(text) {
 }
 
 export const newId = () => crypto.randomUUID();
+
+// Biersorten: typische Vol-%-Werte, vom Nutzer anpassbar.
+export const DEFAULT_BEER_STYLES = [
+  ['bier', 'Bier', 5], ['pils', 'Pils', 4.8], ['helles', 'Helles', 5], ['weizen', 'Weizen', 5.4], ['export', 'Export', 5.2],
+  ['dunkel', 'Dunkel', 5], ['bock', 'Bock', 6.8], ['ipa', 'IPA', 6], ['alkoholfrei-bier', 'Alkoholfreies Bier', 0.5],
+].map(([id, name, abv]) => ({ id, name, abv }));
+
+export const BEER_DRINK_IDS = ['bier05', 'bier03'];
+export const applyStyle = (drink, style) =>
+  (style && BEER_DRINK_IDS.includes(drink.id) ? { ...drink, name: style.name, abv: style.abv } : drink);
+export const currentStyle = (settings) =>
+  settings.beerStyles.find((s) => s.id === settings.beerStyleId) ?? settings.beerStyles[0];
+export const validStyle = (s) => s && typeof s.id === 'string' && typeof s.name === 'string' && s.name.trim() !== ''
+  && Number.isFinite(s.abv) && s.abv >= 0 && s.abv <= 100;

@@ -1,11 +1,11 @@
 // Service Worker: alle App-Dateien cachen, offline aus dem Cache liefern.
-const CACHE = 'strichliste-v1';
+const CACHE = 'strichliste-v2';
 const ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './fonts/inter-latin.woff2', './fonts/spacegrotesk-latin.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './src/app.js', './src/drinks.js', './src/stats.js', './src/store.js',
-  './src/ui/actions.js', './src/ui/dom.js', './src/ui/icons.js', './src/ui/today.js', './src/ui/picker.js',
+  './src/ui/actions.js', './src/ui/dom.js', './src/ui/icons.js', './src/ui/today.js', './src/ui/picker.js', './src/ui/styles.js',
   './src/ui/history.js', './src/ui/year.js', './src/ui/settings.js',
 ];
 

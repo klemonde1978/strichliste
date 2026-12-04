@@ -37,3 +37,18 @@ test('DEFAULT_DRINKS', () => {
 });
 
 test('newId liefert eindeutige Strings', () => assert.notEqual(newId(), newId()));
+
+import { DEFAULT_BEER_STYLES, applyStyle, currentStyle } from '../src/drinks.js';
+
+test('Biersorten: Vorgaben und applyStyle', () => {
+  assert.equal(DEFAULT_BEER_STYLES[0].id, 'bier');
+  assert.equal(DEFAULT_BEER_STYLES[0].abv, 5);
+  const weizen = DEFAULT_BEER_STYLES.find((s) => s.id === 'weizen');
+  assert.equal(weizen.abv, 5.4);
+  const bier05 = DEFAULT_DRINKS[0];
+  const wein = DEFAULT_DRINKS.find((d) => d.id === 'wein');
+  assert.deepEqual([applyStyle(bier05, weizen).name, applyStyle(bier05, weizen).abv, applyStyle(bier05, weizen).ml], ['Weizen', 5.4, 500]);
+  assert.equal(applyStyle(wein, weizen), wein);
+  assert.equal(currentStyle({ beerStyleId: 'weizen', beerStyles: DEFAULT_BEER_STYLES }).name, 'Weizen');
+  assert.equal(currentStyle({ beerStyleId: 'weg', beerStyles: DEFAULT_BEER_STYLES }).id, 'bier');
+});

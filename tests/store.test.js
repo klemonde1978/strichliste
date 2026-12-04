@@ -90,3 +90,17 @@ test('CSV-Export', async () => {
   assert.equal(lines[0], 'Datum;Uhrzeit;Trinktag;Getränk;ml;Vol-%;Gramm');
   assert.equal(lines[1], '2026-12-04;01:30;2026-12-03;Bier;500;5;19,7');
 });
+
+test('Einstellungen enthalten Biersorten; Import führt Sorten zusammen', async () => {
+  const a = await fresh();
+  const st = await a.getSettings();
+  assert.equal(st.beerStyleId, 'bier');
+  assert.equal(st.beerStyles.length, 9);
+  await a.saveSettings({ ...st, beerStyleId: 'koelsch', beerStyles: [...st.beerStyles, { id: 'koelsch', name: 'Kölsch', abv: 4.8 }] });
+  const json = await a.exportJSON();
+  const b = await fresh();
+  await b.importJSON(json);
+  const sb = await b.getSettings();
+  assert.ok(sb.beerStyles.some((s) => s.id === 'koelsch' && s.abv === 4.8));
+  assert.equal(sb.beerStyles.length, 10);
+});

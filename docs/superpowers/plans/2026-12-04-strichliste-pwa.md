@@ -348,3 +348,23 @@ Datenmodell (in `store.js`, von allen genutzt):
 ## Offene Fragen an den Nutzer (vor Task 10)
 
 1. **Hosting:** Wo darf die App liegen? Empfehlung: GitHub Pages (kostenlos, HTTPS). Dafür braucht es ein GitHub-Konto.
+
+---
+
+## Nachtrag (2026-12-04): Biersorte am Knopf
+
+**Wunsch des Nutzers:** Biersorte mit Vol-% angeben. Entscheidung: „Sorte am Knopf merken“. Unter dem großen Knopf steht die aktuelle Sorte. Antippen öffnet eine Sortenauswahl, und beide Bier-Knöpfe (0,5 l / 0,3 l) zählen mit dieser Sorte, bis man wechselt.
+
+### Task 11: Biersorten
+
+**Files:** Modify `src/drinks.js`, `src/store.js`, `src/ui/today.js`, `src/ui/picker.js`, `src/ui/settings.js`, `sw.js`, `tools/build-artifact.mjs`; Create `src/ui/styles.js`; Tests in `tests/drinks.test.js`, `tests/store.test.js`, `tests/e2e/app.e2e.mjs`.
+
+**Interfaces:**
+- `DEFAULT_BEER_STYLES: {id, name, abv}[]`: bier 5 (Standard), pils 4,8, helles 5, weizen 5,4, export 5,2, dunkel 5, bock 6,8, ipa 6, alkoholfrei 0,5 (typische Werte, anpassbar).
+- `BEER_DRINK_IDS = ['bier05', 'bier03']`; `applyStyle(drink, style): Drink` ersetzt bei Bier-Getränken `name` und `abv` durch die der Sorte, andere bleiben unverändert.
+- Settings: `{dayStartHour, beerStyleId: 'bier', beerStyles: DEFAULT_BEER_STYLES}`. `importJSON` übernimmt gültige Sorten und führt sie per `id` zusammen.
+- `currentStyle(settings): style` (Fallback: erste Sorte).
+- `openStylePicker(ctx)` in `src/ui/styles.js`, testids `style-button`, `style-sheet`, `style-<id>`, `style-new`, `style-name`, `style-abv`, `style-save`, `form-error`. In „Getränke“: `style-edit-<id>`, `style-delete-<id>`.
+- Ein Eintrag mit Sorte speichert `name` = Sortenname. Dadurch zeigen Verlauf und Jahr automatisch z. B. „Weizen 0,5 l“.
+
+**Tests:** `applyStyle` (Bier vs. Wein); Default-Settings mit Sorten; Import führt Sorten zusammen. E2E: Sorte wählen → Knopf „+ Weizen 0,5 l“ → Eintrag „Weizen 0,5 l“ mit 21 g, bleibt nach Neuladen; neue Sorte „Kölsch 4,8 %“; ungültige Vol-% abgelehnt; Picker-Kachel zeigt Sorte; Jahr zeigt „Weizen 0,5 l“; Sorte in „Getränke“ bearbeiten und löschen (die aktuelle Sorte kann nicht gelöscht werden).

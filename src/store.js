@@ -1,10 +1,10 @@
 // Speicher auf dem Gerät (IndexedDB): Einträge, Getränke, Einstellungen, Backup.
-import { DEFAULT_DRINKS, newId, drinkDay, isoDay, gramsOf } from './drinks.js';
+import { DEFAULT_DRINKS, DEFAULT_BEER_STYLES, validStyle, newId, drinkDay, isoDay, gramsOf } from './drinks.js';
 
 const req = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const done = (tx) => new Promise((res, rej) => { tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error); });
 
-const DEFAULT_SETTINGS = { dayStartHour: 5 };
+const DEFAULT_SETTINGS = { dayStartHour: 5, beerStyleId: 'bier', beerStyles: DEFAULT_BEER_STYLES };
 const BAD = 'Das ist kein gültiges Strichliste-Backup.';
 
 function validEntry(e) {
@@ -76,11 +76,17 @@ export async function openStore(name = 'strichliste') {
       const have = new Set((await api.listEntries()).map((e) => e.id));
       const haveDrinks = new Set((await api.listDrinks({ includeHidden: true })).map((d) => d.id));
       const fresh = data.entries.filter((e) => !have.has(e.id));
+      const settings = await api.getSettings();
+      const h = data.settings?.dayStartHour;
+      if (Number.isInteger(h) && h >= 0 && h <= 8) settings.dayStartHour = h;
+      const styles = Array.isArray(data.settings?.beerStyles) ? data.settings.beerStyles.filter(validStyle) : [];
+      const known = new Set(settings.beerStyles.map((x) => x.id));
+      settings.beerStyles = [...settings.beerStyles, ...styles.filter((x) => !known.has(x.id))];
+      if (settings.beerStyles.some((x) => x.id === data.settings?.beerStyleId)) settings.beerStyleId = data.settings.beerStyleId;
       await run(['entries', 'drinks', 'settings'], 'readwrite', (tx) => {
         for (const e of fresh) tx.objectStore('entries').put(e);
         for (const d of data.drinks) if (!haveDrinks.has(d.id)) tx.objectStore('drinks').put(d);
-        const h = data.settings?.dayStartHour;
-        if (Number.isInteger(h) && h >= 0 && h <= 8) tx.objectStore('settings').put({ dayStartHour: h }, 'settings');
+        tx.objectStore('settings').put(settings, 'settings');
       });
       return { added: fresh.length, skipped: data.entries.length - fresh.length };
     },

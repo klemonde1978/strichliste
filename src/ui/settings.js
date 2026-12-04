@@ -4,6 +4,7 @@ import { html, mount } from './dom.js';
 import { icon } from './icons.js';
 import { drinkFields, readDrinkFields } from './picker.js';
 import { saveFile } from './actions.js';
+import { styleRows, wireStyleRows } from './styles.js';
 
 let lastImport = '';
 
@@ -28,6 +29,11 @@ export async function render(root, ctx) {
     </section>
     <button type="button" class="link" data-testid="drink-new">${icon('plus', { size: 18 })}Eigenes Getränk anlegen</button>
 
+    <h2 class="h2">Biersorten</h2>
+    <p class="muted" style="margin:0;font-size:14px">Die Sorte wählst du unter dem großen Bier-Knopf. Werte sind typische Angaben – pass sie an dein Bier an.</p>
+    <section class="list" aria-label="Biersorten">${styleRows(ctx)}</section>
+    <button type="button" class="link" data-testid="style-add">${icon('plus', { size: 18 })}Neue Sorte anlegen</button>
+
     <h2 class="h2">Trinktag</h2>
     <div class="field"><label for="daystart">Ein Tag endet um</label>
       <select class="input" id="daystart" data-testid="daystart-select">
@@ -45,6 +51,7 @@ export async function render(root, ctx) {
     <p data-testid="import-result" role="status" style="margin:0;font-size:14px">${lastImport}</p>
     <button type="button" class="btn" data-testid="csv-export">${icon('download', { size: 18 })}Als CSV exportieren (Excel)</button>`);
 
+  wireStyleRows(root, ctx);
   const save = async (d) => { await ctx.store.saveDrink(d); await ctx.refresh(); };
   root.querySelectorAll('[data-move]').forEach((b) => {
     b.onclick = async () => {

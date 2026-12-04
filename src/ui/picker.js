@@ -1,5 +1,5 @@
 // Sheet „Anderes Getränk“ inkl. Formular für eigene Getränke und Nachtragen.
-import { formatVolume, formatNumber, gramsOf, parseDecimal, newId, isoDay } from '../drinks.js';
+import { formatVolume, formatNumber, gramsOf, parseDecimal, newId, isoDay, applyStyle, currentStyle } from '../drinks.js';
 import { html, mount } from './dom.js';
 import { icon } from './icons.js';
 import { addAndAnnounce } from './actions.js';
@@ -55,7 +55,8 @@ export function openPicker(ctx, { when = 'now' } = {}) {
   const state = { sel: 'bier05', when, custom: localInput(new Date()), mode: 'pick' };
 
   async function draw() {
-    const drinks = await ctx.store.listDrinks();
+    const style = currentStyle(ctx.settings);
+    const drinks = (await ctx.store.listDrinks()).map((d) => applyStyle(d, style));
     if (!drinks.some((d) => d.id === state.sel)) state.sel = drinks[0]?.id;
     const cur = drinks.find((d) => d.id === state.sel);
     const head = (title) => html`
