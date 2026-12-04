@@ -163,6 +163,31 @@ t('Verlauf: Nachtragen öffnet Zeitwahl', async (page) => {
   await page.waitForSelector('[data-testid="when-input"]');
 });
 
+// ---------- Task 7: Jahr ----------
+t('Jahr: Zahlen, Vorjahresvergleich, Blättern, leeres Jahr', async (page) => {
+  await seed(page, [['2025-05-01T20:00', 'bier05'], ['2025-05-01T21:00', 'bier05'],
+    ['2026-03-01T20:00', 'bier05'], ['2026-06-05T20:00', 'wein'], ['2026-12-01T20:00', 'bier03']]);
+  await click(page, 'nav-jahr');
+  await expectText(page, 'year-title', 'Jahr 2026');
+  await expectText(page, 'year-count', '3');
+  await expectText(page, 'year-change', '+50 % ggü. 2025');
+  await expectText(page, 'kpi-drinking-days', '3', { contains: true });
+  await expectText(page, 'kpi-dry-days', '334', { contains: true });
+  await expectText(page, 'year-by-drink', 'Wein 0,2 l', { contains: true });
+  await page.waitForSelector('[data-testid="year-next"][disabled]');
+  const rows = await page.locator('[data-testid="year-calendar"] .cal-row').count();
+  if (rows !== 12) throw new Error(`Kalender hat ${rows} Zeilen`);
+  await click(page, 'year-prev');
+  await expectText(page, 'year-title', 'Jahr 2025');
+  await expectText(page, 'year-count', '2');
+  await expectText(page, 'year-change', '—', { contains: true });
+  await click(page, 'year-prev');
+  await expectText(page, 'year-title', 'Jahr 2024');
+  await expectText(page, 'kpi-dry-days', '366', { contains: true });
+  if ((await page.content()).includes('NaN')) throw new Error('NaN auf der Seite');
+  if ((await page.content()).includes('Infinity')) throw new Error('Infinity auf der Seite');
+});
+
 // ---------- Runner ----------
 const only = process.argv[2];
 const server = await startServer(0);
