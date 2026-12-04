@@ -8,11 +8,19 @@ export async function addAndAnnounce(ctx, drink, ts) {
   return entry;
 }
 
-/** Datei an den Nutzer geben: auf dem Handy übers Teilen-Menü (iOS: „In Dateien sichern“), sonst als Download. */
+/**
+ * Datei an den Nutzer geben. Gibt true zurück, wenn sie übergeben wurde.
+ * In Claude (Artifact): über die downloads-Fähigkeit; auf dem Handy übers Teilen-Menü
+ * (iOS: „In Dateien sichern“); sonst als normaler Download.
+ */
 export async function saveFile(filename, text, type) {
+  const dl = window.claude?.use ? await window.claude.use('downloads').catch(() => null) : null;
+  if (dl) {
+    try { await dl.save({ filename, data: text }); return true; } catch { return false; }
+  }
   const file = new File([text], filename, { type });
   if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ files: [file], title: filename }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], title: filename }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file);
@@ -21,4 +29,5 @@ export async function saveFile(filename, text, type) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return true;
 }

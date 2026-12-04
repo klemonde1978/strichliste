@@ -40,7 +40,7 @@ async function start() {
   $$(document, '[data-icon]').forEach((el) => { el.innerHTML = String(icon(el.dataset.icon)); });
 
   async function render() {
-    const name = (location.hash.match(/^#\/(\w+)/) || [])[1];
+    const name = (location.hash.match(/^#\/?(\w+)/) || [])[1]; // #heute (alt: #/heute)
     const route = routes[name] ? name : 'heute';
     $$(document, '.tabbar a').forEach((a) => (a.dataset.route === route ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     await routes[route].render(root, ctx);
@@ -53,7 +53,7 @@ async function start() {
 
 function setupOffline() {
   navigator.storage?.persist?.().catch(() => {});
-  if (!('serviceWorker' in navigator)) return;
+  if (!('serviceWorker' in navigator) || window.STRICHLISTE_EMBEDDED) return; // eingebettet (Claude-Link): kein Offline-Modus
   const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (hadController) showSnack('Neue Version verfügbar', () => location.reload(), 'Neu laden');

@@ -3,7 +3,7 @@
   "short_name": "Strichliste",
   "description": "Getränke schnell zählen und übers Jahr auswerten.",
   "lang": "de",
-  "start_url": "./#/heute",
+  "start_url": "./#heute",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F3F3EF",

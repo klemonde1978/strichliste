@@ -68,8 +68,10 @@ export async function render(root, ctx) {
     await ctx.reloadSettings();
     await ctx.refresh();
   };
-  root.querySelector('[data-testid="backup-export"]').onclick = async () =>
-    saveFile(`strichliste-backup-${ctx.today()}.json`, await ctx.store.exportJSON(), 'application/json');
+  root.querySelector('[data-testid="backup-export"]').onclick = async () => {
+    const ok = await saveFile(`strichliste-backup-${ctx.today()}.json`, await ctx.store.exportJSON(), 'application/json');
+    root.querySelector('[data-testid="import-result"]').textContent = ok ? 'Backup gesichert.' : 'Backup wurde nicht gespeichert.';
+  };
   root.querySelector('[data-testid="csv-export"]').onclick = async () =>
     saveFile(`strichliste-export-${ctx.today()}.csv`, '﻿' + (await ctx.store.exportCSV()), 'text/csv');
   root.querySelector('[data-testid="backup-import"]').onchange = async (ev) => {

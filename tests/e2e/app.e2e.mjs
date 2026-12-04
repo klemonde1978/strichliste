@@ -45,7 +45,7 @@ t('Heute: Zähler, Snackbar, Rückgängig, Speichern', async (page) => {
 t('Navigation zwischen Screens', async (page) => {
   for (const id of ['verlauf', 'jahr', 'getraenke', 'heute']) {
     await click(page, `nav-${id}`);
-    await page.waitForFunction((h) => location.hash === `#/${h}`, id);
+    await page.waitForFunction((h) => location.hash === `#${h}`, id);
     await page.waitForSelector(`[data-testid="nav-${id}"][aria-current="page"]`);
   }
 });
@@ -241,7 +241,7 @@ t('Einstellungen: kaputtes Backup', async (page) => {
 // ---------- Task 9: PWA ----------
 t('PWA: Manifest, iOS-Tags, Service Worker, offline', async (page, { context, base }) => {
   const m = await page.evaluate(async () => (await fetch(document.querySelector('link[rel="manifest"]').href)).json());
-  if (m.name !== 'Strichliste' || m.display !== 'standalone' || m.start_url !== './#/heute') throw new Error('Manifest: ' + JSON.stringify(m));
+  if (m.name !== 'Strichliste' || m.display !== 'standalone' || m.start_url !== './#heute') throw new Error('Manifest: ' + JSON.stringify(m));
   const sizes = m.icons.map((i) => `${i.sizes}${i.purpose === 'maskable' ? 'm' : ''}`).sort().join(',');
   if (sizes !== '192x192,512x512,512x512m') throw new Error('Icons: ' + sizes);
   for (const i of m.icons) { const r = await page.request.get(new URL(i.src, base).href); if (!r.ok()) throw new Error('Icon fehlt: ' + i.src); }
@@ -261,13 +261,28 @@ t('PWA: Manifest, iOS-Tags, Service Worker, offline', async (page, { context, ba
   await context.setOffline(false);
 });
 
+// ---------- Task 10: Claude-Artifact ----------
+t('Artifact: Backup über claude.use("downloads")', async (page) => {
+  await page.evaluate(() => {
+    window.__saved = [];
+    window.claude = { use: async (n) => (n === 'downloads' ? { save: async (r) => { window.__saved.push(r); return { status: 'saved' }; } } : null) };
+  });
+  await click(page, 'nav-getraenke');
+  await click(page, 'backup-export');
+  await page.waitForFunction(() => window.__saved.length === 1);
+  const r = await page.evaluate(() => ({ name: window.__saved[0].filename, ok: JSON.parse(window.__saved[0].data).app }));
+  if (r.name !== 'strichliste-backup-2026-12-03.json' || r.ok !== 'strichliste') throw new Error(JSON.stringify(r));
+  await expectText(page, 'import-result', 'gesichert', { contains: true });
+});
+
 // ---------- Runner ----------
-const only = process.argv[2];
+const only = process.argv[2]?.split('|');
 const server = await startServer(0);
 const base = process.env.BASE_URL || `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
 let failed = 0;
-for (const { name, fn } of tests.filter((x) => !only || x.name.includes(only))) {
+const run = tests.filter((x) => !only || only.some((o) => x.name.includes(o)));
+for (const { name, fn } of run) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Berlin', locale: 'de-DE', acceptDownloads: true });
   const page = await context.newPage();
   page.setDefaultTimeout(4000);
@@ -276,7 +291,7 @@ for (const { name, fn } of tests.filter((x) => !only || x.name.includes(only))) 
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   try {
     await page.clock.setFixedTime(NOW);
-    await page.goto(base + '#/heute');
+    await page.goto(base + (process.env.APP_PATH || '') + '#heute');
     await page.waitForSelector('body[data-ready="1"]', { timeout: 5000 });
     await fn(page, { context, base });
     if (errors.length) throw new Error('Konsolenfehler: ' + errors.join(' | '));
@@ -289,5 +304,5 @@ for (const { name, fn } of tests.filter((x) => !only || x.name.includes(only))) 
 }
 await browser.close();
 server.close();
-console.log(failed ? `# fail ${failed}` : `# pass ${tests.length}`);
+console.log(failed ? `# fail ${failed}` : `# pass ${run.length}`);
 process.exit(failed ? 1 : 0);

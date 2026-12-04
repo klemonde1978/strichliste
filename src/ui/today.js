@@ -22,7 +22,7 @@ export async function render(root, ctx) {
   mount(root, html`
     <header class="head">
       <div><h1 class="title">Strichliste</h1><p class="subtitle">${dateText}</p></div>
-      <a class="icon-btn" href="#/jahr" aria-label="Jahresauswertung">${icon('chart')}</a>
+      <a class="icon-btn" href="#jahr" aria-label="Jahresauswertung">${icon('chart')}</a>
     </header>
 
     <section class="card" aria-label="Heute">

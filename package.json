@@ -6,7 +6,9 @@
   "scripts": {
     "test": "TZ=Europe/Berlin node --test tests/*.test.js",
     "serve": "npx --yes http-server -c-1 -p 8080 .",
-    "e2e": "node tests/e2e/app.e2e.mjs"
+    "e2e": "node tests/e2e/app.e2e.mjs",
+    "build:artifact": "node tools/build-artifact.mjs",
+    "e2e:artifact": "node tools/build-artifact.mjs && APP_PATH=dist/artifact/index.html node tests/e2e/app.e2e.mjs 'Heute|Navigation|Picker|Artifact'"
   },
   "devDependencies": {
     "fake-indexeddb": "6.0.0"
