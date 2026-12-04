@@ -24,7 +24,7 @@ Nutzer: der Auftraggeber und ein paar Freunde. Jede Person hat ihre eigenen Date
 | id | Name | ml | Vol-% |
 |---|---|---|---|
 | bier05 | Bier | 500 | 5 |
-| bier03 | Bier klein | 300 | 5 |
+| bier03 | Bier | 300 | 5 |
 | radler | Radler | 500 | 2.5 |
 | wein | Wein | 200 | 12 |
 | sekt | Sekt | 100 | 11 |
