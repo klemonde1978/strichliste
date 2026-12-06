@@ -1,5 +1,5 @@
 // Service Worker: alle App-Dateien cachen, offline aus dem Cache liefern.
-const CACHE = 'strichliste-v2';
+const CACHE = 'strichliste-v3';
 const ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './fonts/inter-latin.woff2', './fonts/spacegrotesk-latin.woff2',
@@ -13,7 +13,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('strichliste-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
